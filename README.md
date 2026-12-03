@@ -2,7 +2,7 @@
 
 A native Windows x64 Oracle SQL development and interactive data-analysis workspace by Dhiraj Kumar Pathak (TechnoPKG).
 
-**Publication candidate — private review only.** The Microsoft Store lists an original release date of 2026-09-29 and installed package version 1.0.2.0. This source snapshot is not yet verified to reproduce that exact binary. No open-source license has been granted in this candidate.
+**Research software release candidate.** The Microsoft Store lists an original release date of 2026-09-29 and installed package version 1.0.2.0. This source snapshot is not yet verified to reproduce that exact binary.
 
 ## Features
 - SQL editor, multiple tabs and connections, query execution and database object browsing.
@@ -30,4 +30,4 @@ Use a disposable Oracle schema only. The scripts in tests/ may drop tables and m
 See CITATION.cff. DOI pending. Historical documentation: https://technopkg.com/blog/dpsqlstudio-tour-editor-grid-sql-toolset
 
 ## Rights
-Copyright 2026 Dhiraj Kumar Pathak. This private candidate is not licensed for public redistribution. Oracle Instant Client is not bundled. Confirm rights and select a license before publishing.
+Copyright 2026 Dhiraj Kumar Pathak. The DPSQLStudio source code is released under the MIT License; see [LICENSE](LICENSE). Oracle Instant Client is not bundled and remains subject to its own terms. External browser libraries remain subject to their respective licenses.
