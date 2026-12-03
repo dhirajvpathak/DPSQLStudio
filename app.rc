@@ -1,0 +1,833 @@
+#include <windows.h>
+#include "resource.h"
+
+// Application icon (lowest ID = the icon Explorer/taskbar use for the exe).
+IDI_APPICON ICON "DPTools.ico"
+
+// Application manifest embedded directly (Common Controls v6 for themed controls,
+// asInvoker privileges, modern-OS compatibility). Embedding it here removes any
+// dependency on a separate .manifest file at link time.
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST
+BEGIN
+  "<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>\r\n"
+  "<assembly xmlns=""urn:schemas-microsoft-com:asm.v1"" manifestVersion=""1.0"">\r\n"
+  "  <assemblyIdentity version=""0.1.0.0"" processorArchitecture=""*"" name=""TechnoPkg.DPSQLStudio"" type=""win32""/>\r\n"
+  "  <description>DPSQLStudio - lightweight Oracle SQL client</description>\r\n"
+  "  <dependency>\r\n"
+  "    <dependentAssembly>\r\n"
+  "      <assemblyIdentity type=""win32"" name=""Microsoft.Windows.Common-Controls"" version=""6.0.0.0"" processorArchitecture=""*"" publicKeyToken=""6595b64144ccf1df"" language=""*""/>\r\n"
+  "    </dependentAssembly>\r\n"
+  "  </dependency>\r\n"
+  "  <trustInfo xmlns=""urn:schemas-microsoft-com:asm.v3"">\r\n"
+  "    <security>\r\n"
+  "      <requestedPrivileges>\r\n"
+  "        <requestedExecutionLevel level=""asInvoker"" uiAccess=""false""/>\r\n"
+  "      </requestedPrivileges>\r\n"
+  "    </security>\r\n"
+  "  </trustInfo>\r\n"
+  "  <compatibility xmlns=""urn:schemas-microsoft-com:compatibility.v1"">\r\n"
+  "    <application>\r\n"
+  "      <supportedOS Id=""{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}""/>\r\n"
+  "      <supportedOS Id=""{1f676c76-80e1-4239-95bb-83d0f6d0da78}""/>\r\n"
+  "      <supportedOS Id=""{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}""/>\r\n"
+  "      <supportedOS Id=""{35138b9a-5d96-4fbd-8e2d-a2440225f93a}""/>\r\n"
+  "    </application>\r\n"
+  "  </compatibility>\r\n"
+  "</assembly>\r\n"
+END
+
+IDR_MENU MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Connect...",          ID_CONNECT
+        MENUITEM "New &Connection...\tCtrl+Shift+N", ID_NEWCONN
+        MENUITEM "&Disconnect",         ID_DISCONNECT
+        MENUITEM SEPARATOR
+        MENUITEM "&New Tab\tCtrl+T",     ID_NEWTAB
+        MENUITEM "&Open...\tCtrl+O",     ID_OPENFILE
+        MENUITEM "&Save\tCtrl+S",        ID_SAVEFILE
+        MENUITEM "Save &As...",          ID_SAVEASFILE
+        POPUP "Recent &Files"
+        BEGIN
+            MENUITEM "(none)", ID_RECENT_NONE, GRAYED
+        END
+        MENUITEM "&Close Tab\tCtrl+W",   ID_CLOSETAB
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",               ID_EXIT
+    END
+    POPUP "&Edit"
+    BEGIN
+        MENUITEM "&Undo\tCtrl+Z",        ID_EDIT_UNDO
+        MENUITEM "&Redo\tCtrl+Y",        ID_EDIT_REDO
+        MENUITEM SEPARATOR
+        MENUITEM "Cu&t\tCtrl+X",         ID_EDIT_CUT
+        MENUITEM "&Copy\tCtrl+C",        ID_EDIT_COPY
+        MENUITEM "&Paste\tCtrl+V",       ID_EDIT_PASTE
+        MENUITEM "Select &All\tCtrl+A",  ID_EDIT_SELALL
+        MENUITEM SEPARATOR
+        MENUITEM "&Find...\tCtrl+F",           ID_FIND
+        MENUITEM "Find &Next\tF3",             ID_FINDNEXT
+        MENUITEM "&Replace...\tCtrl+H",        ID_REPLACE
+        MENUITEM "&Go to Line...\tCtrl+G",     ID_GOTOLINE
+        MENUITEM SEPARATOR
+        MENUITEM "&Insert in Column...\tAlt+C", ID_COL_INSERT
+        MENUITEM SEPARATOR
+        MENUITEM "&Print...\tCtrl+P",    ID_PRINT
+    END
+    POPUP "&Query"
+    BEGIN
+        MENUITEM "&Execute (statement)\tF5",  ID_EXECUTE
+        MENUITEM "Execute &Line\tCtrl+Enter", ID_EXECLINE
+        MENUITEM "Execute as &Script\tF8",    ID_RUNTAB
+        MENUITEM "Run with &Parameters...\tCtrl+Shift+R", ID_RUNBINDS
+        MENUITEM SEPARATOR
+        MENUITEM "&Format SQL",               ID_FORMAT
+        MENUITEM "Cycle &Case\tCtrl+Shift+C", ID_CASE_CYCLE
+        MENUITEM SEPARATOR
+        MENUITEM "E&xplain Plan",             ID_EXPLAIN
+        MENUITEM "&Describe Table\tF4",       ID_DESCRIBE
+        MENUITEM "&Visual Query Builder...",  ID_QBUILD
+        MENUITEM "Dynamic SQL (EXECUTE IMMEDIATE)...", ID_DYNSQL
+        MENUITEM SEPARATOR
+        POPUP "S&nippets"
+        BEGIN
+            MENUITEM "(none yet)", ID_SNIP_NONE, GRAYED
+        END
+        MENUITEM "Sa&ve Selection as Snippet...", ID_SNIP_SAVE
+        MENUITEM "SQL &History...",        ID_HISTORY
+        MENUITEM "SQL History -> &Editable Tab", ID_HIST_TAB
+        MENUITEM SEPARATOR
+        MENUITEM "&Autocommit (save changes)", ID_AUTOCOMMIT
+        MENUITEM "Co&mmit\tF6",                ID_COMMIT
+        MENUITEM "&Rollback\tF7",              ID_ROLLBACK
+    END
+    POPUP "&View"
+    BEGIN
+        MENUITEM "Maximize &Editor\tCtrl+Shift+1",  ID_MAX_EDITOR
+        MENUITEM "Maximize &Results\tCtrl+Shift+2", ID_MAX_RESULTS
+        MENUITEM "&Restore Panes\tCtrl+Shift+0",    ID_RESTORE_PANES
+        MENUITEM SEPARATOR
+        MENUITEM "&Line Numbers",                   ID_LINE_NUMBERS
+        MENUITEM "&Word Wrap",                      ID_WORDWRAP
+        MENUITEM "Show &Special Characters",        ID_SHOWWS
+        MENUITEM "Character &Count Bar",            ID_CHARCOUNT
+        MENUITEM SEPARATOR
+        MENUITEM "Zoom &In\tCtrl++",                ID_ZOOM_IN
+        MENUITEM "Zoom &Out\tCtrl+-",               ID_ZOOM_OUT
+        MENUITEM "Reset &Zoom\tCtrl+0",             ID_ZOOM_RESET
+        MENUITEM SEPARATOR
+        MENUITEM "Show &Messages pane (results / errors / DBMS_OUTPUT)", ID_TOGGLE_OUTPUT
+        MENUITEM "Clear Messa&ges pane",            ID_CLEAR_OUTPUT
+        MENUITEM "&Undock Messages pane (floating window)", ID_FLOAT_OUTPUT
+    END
+    POPUP "&Data"
+    BEGIN
+        MENUITEM "&Save Result as Sheet...", ID_SAVESHEET
+        MENUITEM "&Manage Local Sheets...",  ID_MANAGESHEETS
+        MENUITEM SEPARATOR
+        MENUITEM "&VLOOKUP...",         ID_VLOOKUP
+        MENUITEM "&Pivot...",           ID_PIVOT
+        MENUITEM "&Compare Datasets...", ID_COMPARE
+        MENUITEM "&Hierarchy Explorer...", ID_HIERARCHY
+        MENUITEM "Data &Tools (Sort / Filter / Group / Dedupe)...", ID_DATATOOLS
+        MENUITEM "Multi-column &Sort...", ID_MULTISORT
+        MENUITEM "&Goal vs Column...", ID_GOAL
+        MENUITEM SEPARATOR
+        POPUP "&Export Result"
+        BEGIN
+            MENUITEM "CSV (.csv)",   ID_EXPORT_CSV
+            MENUITEM "Spreadsheet (.xlsx)", ID_EXPORT_XLSX
+            MENUITEM "Spreadsheet (.xls)", ID_EXPORT_XLS
+            MENUITEM "JSON (.json)", ID_EXPORT_JSON
+            MENUITEM "XML (.xml)",   ID_EXPORT_XML
+            MENUITEM "HTML (.html)", ID_EXPORT_HTML
+        END
+        MENUITEM "&Import CSV / Spreadsheet into Table...",   ID_IMPORT_CSV
+        MENUITEM SEPARATOR
+        MENUITEM "&Chart Result...",                  ID_CHART
+        MENUITEM "Insert / &Paste Image (BLOB)...",   ID_BLOBIMG
+        MENUITEM SEPARATOR
+        MENUITEM "Generate &INSERT (selected table)", ID_GEN_INSERT
+        MENUITEM "Generate &UPDATE (selected table)", ID_GEN_UPDATE
+    END
+    POPUP "&Templates"
+    BEGIN
+        MENUITEM "New &Procedure...",  ID_TPL_PROC
+        MENUITEM "New &Function...",   ID_TPL_FUNC
+        MENUITEM "New Pac&kage...",    ID_TPL_PKG
+        MENUITEM "New &Table...",      ID_TPL_TABLE
+        MENUITEM "New &View...",       ID_TPL_VIEW
+        MENUITEM "New &Sequence...",   ID_TPL_SEQ
+        MENUITEM "New T&rigger...",    ID_TPL_TRIG
+        MENUITEM "New S&ynonym...",    ID_TPL_SYN
+        MENUITEM SEPARATOR
+        MENUITEM "&New from Saved Template...", ID_TPL_OPEN
+        MENUITEM "Save &Editor as Template...", ID_TPL_SAVE
+        MENUITEM "&Manage Templates (edit / restore)...", ID_TPL_MANAGE
+    END
+    POPUP "&Tools"
+    BEGIN
+        MENUITEM "&Data Explorer (standalone)...",  ID_EXPLORER
+        MENUITEM SEPARATOR
+        MENUITEM "Active &Sessions",    ID_SESSIONS
+        MENUITEM "&Locks / Blocking",   ID_LOCKS
+        /* Schema Compare temporarily hidden from the public build (code retained)
+        MENUITEM "Schema &Compare...",   ID_SCHEMA_COMPARE */
+        MENUITEM "&ER Diagram (schema)...", ID_ER_SCHEMA
+        MENUITEM "&3D Schema View (browser)...", ID_SCHEMA3D
+        MENUITEM SEPARATOR
+        POPUP "Connection &Color"
+        BEGIN
+            MENUITEM "&None",   ID_CONNCLR_NONE
+            MENUITEM "&Red",    ID_CONNCLR_RED
+            MENUITEM "&Amber",  ID_CONNCLR_AMBER
+            MENUITEM "&Green",  ID_CONNCLR_GREEN
+            MENUITEM "&Blue",   ID_CONNCLR_BLUE
+            MENUITEM "&Purple", ID_CONNCLR_PURPLE
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "Oracle &Client Folder...", ID_ORACLE_PATH
+        MENUITEM "&Preferences...",     ID_PREFS
+    END
+    POPUP "Co&nnections"
+    BEGIN
+        MENUITEM "&New Connection...\tCtrl+Shift+N", ID_NEWCONN
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Help && FAQs\tF1",   ID_HELPFAQ
+        MENUITEM SEPARATOR
+        MENUITEM "&About",              ID_ABOUT
+    END
+END
+
+IDR_ACCEL ACCELERATORS
+BEGIN
+    "O",   ID_OPENFILE, VIRTKEY, CONTROL
+    "S",   ID_SAVEFILE, VIRTKEY, CONTROL
+    "T",   ID_NEWTAB,  VIRTKEY, CONTROL
+    "W",   ID_CLOSETAB, VIRTKEY, CONTROL
+    VK_F5, ID_EXECUTE, VIRTKEY
+    VK_F8, ID_RUNTAB, VIRTKEY
+    VK_RETURN, ID_EXECLINE, VIRTKEY, CONTROL
+    VK_F4, ID_DESCRIBE, VIRTKEY
+    VK_F1, ID_HELPFAQ, VIRTKEY
+    VK_F6, ID_COMMIT, VIRTKEY
+    VK_F7, ID_ROLLBACK, VIRTKEY
+    "C", ID_CASE_CYCLE, VIRTKEY, CONTROL, SHIFT
+    "G", ID_GOTOLINE, VIRTKEY, CONTROL
+    "F", ID_FIND, VIRTKEY, CONTROL
+    VK_F3, ID_FINDNEXT, VIRTKEY
+    "H", ID_REPLACE, VIRTKEY, CONTROL
+    "R", ID_RUNBINDS, VIRTKEY, CONTROL, SHIFT
+    "N", ID_NEWCONN, VIRTKEY, CONTROL, SHIFT
+    "1", ID_MAX_EDITOR, VIRTKEY, CONTROL, SHIFT
+    "2", ID_MAX_RESULTS, VIRTKEY, CONTROL, SHIFT
+    "0", ID_RESTORE_PANES, VIRTKEY, CONTROL, SHIFT
+    "P", ID_PRINT, VIRTKEY, CONTROL
+    VK_OEM_PLUS, ID_ZOOM_IN, VIRTKEY, CONTROL
+    VK_ADD, ID_ZOOM_IN, VIRTKEY, CONTROL
+    VK_OEM_MINUS, ID_ZOOM_OUT, VIRTKEY, CONTROL
+    VK_SUBTRACT, ID_ZOOM_OUT, VIRTKEY, CONTROL
+    "0", ID_ZOOM_RESET, VIRTKEY, CONTROL
+END
+
+IDD_CONNECT DIALOGEX 0, 0, 260, 200
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Connect to Oracle - DPSQLStudio"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT      "Saved:",      -1,  10, 12,  30, 10
+    COMBOBOX               IDC_PROFILES, 42, 10, 118, 90,
+              CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Save",     IDC_SAVE,    164, 10,  40, 13
+    PUSHBUTTON "Delete",   IDC_DELETE,  208, 10,  42, 13
+    LTEXT      "Wallet folder:", -1,  10, 32,  62, 10
+    EDITTEXT               IDC_WALLET,   76, 30, 150, 12, ES_AUTOHSCROLL
+    PUSHBUTTON "...",      IDC_BROWSE,  230, 30,  20, 12
+    LTEXT      "TNS / Service:", -1, 10, 52,  62, 10
+    EDITTEXT               IDC_SERVICE,  76, 50, 174, 12, ES_AUTOHSCROLL
+    LTEXT      "Username:",  -1,  10, 72,  62, 10
+    EDITTEXT               IDC_USER,     76, 70, 174, 12, ES_AUTOHSCROLL
+    LTEXT      "Password:",  -1,  10, 92,  62, 10
+    EDITTEXT               IDC_PASSWORD, 76, 90,  96, 12, ES_AUTOHSCROLL | ES_PASSWORD
+    PUSHBUTTON "Show",    IDC_SHOWPWD, 174, 89,  30, 13
+    AUTOCHECKBOX "Save",   IDC_SAVEPWD, 208, 92,  44, 10
+    LTEXT      "Host (no wallet):", -1, 10, 114, 62, 10
+    EDITTEXT               IDC_HOST,     76,112, 100, 12, ES_AUTOHSCROLL
+    LTEXT      "Port:",      -1, 182,114,  20, 10
+    EDITTEXT               IDC_PORT,    206,112,  44, 12, ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT      "Tip: pick wallet, enter TNS name, user, password. Use Save to keep this profile.", -1, 10, 132, 240, 18
+    DEFPUSHBUTTON "Connect", IDOK,     140, 172, 52, 18
+    PUSHBUTTON    "Cancel",  IDCANCEL, 198, 172, 52, 18
+END
+
+IDD_TEXTVIEW DIALOGEX 0, 0, 420, 320
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Viewer"
+FONT 9, "Segoe UI"
+BEGIN
+    EDITTEXT   IDC_VIEWTEXT, 5, 5, 410, 290,
+               ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL |
+               WS_VSCROLL | WS_HSCROLL
+    PUSHBUTTON    "Copy",  IDC_COPY, 305, 300, 50, 15
+    DEFPUSHBUTTON "Close", IDOK,     360, 300, 50, 15
+END
+
+IDD_HIER DIALOGEX 0, 0, 340, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Hierarchy Explorer (on a result or Sheet)"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Source:", -1, 10, 8, 40, 10
+    COMBOBOX IDC_HI_SRC, 54, 6, 200, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    LTEXT    "Child key(s):", -1, 10, 26, 100, 10
+    LTEXT    "Parent key(s):", -1, 120, 26, 100, 10
+    LTEXT    "Scope (optional):", -1, 230, 26, 100, 10
+    LISTBOX  IDC_HI_CHILD,  10, 38, 100, 60,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    LISTBOX  IDC_HI_PARENT, 120, 38, 100, 60,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    LISTBOX  IDC_HI_SCOPE,  230, 38, 100, 60,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+
+    LTEXT    "Start:", -1, 10, 106, 40, 10
+    COMBOBOX IDC_HI_STARTMODE, 54, 104, 110, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Value:", -1, 172, 106, 30, 10
+    EDITTEXT IDC_HI_STARTVAL, 204, 104, 126, 12, ES_AUTOHSCROLL
+
+    LTEXT    "Direction:", -1, 10, 126, 44, 10
+    COMBOBOX IDC_HI_DIR, 54, 124, 110, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Max depth:", -1, 172, 126, 44, 10
+    EDITTEXT IDC_HI_DEPTH, 218, 124, 40, 12, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT    "Indent label column:", -1, 10, 146, 82, 10
+    COMBOBOX IDC_HI_LABEL, 94, 144, 160, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    AUTOCHECKBOX "Add LEVEL column", IDC_HI_LEVEL, 10, 166, 120, 10
+    AUTOCHECKBOX "Add PATH column",  IDC_HI_PATH,  140, 166, 120, 10
+
+    LTEXT    "Walks parent -> child in memory. Result is kept as a 'Hierarchy (temp)' sheet.",
+             -1, 10, 184, 320, 10
+    DEFPUSHBUTTON "Run",    IDOK,     224, 200, 50, 16
+    PUSHBUTTON    "Cancel", IDCANCEL, 278, 200, 50, 16
+END
+
+IDD_COMPARE DIALOGEX 0, 0, 320, 244
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Compare Datasets"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Comparison:", -1, 8, 8, 58, 10
+    COMBOBOX IDC_CMP_MODE, 68, 6, 244, 220, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    GROUPBOX "Dataset A", -1, 8, 22, 148, 150
+    LTEXT    "Source:", -1, 16, 36, 60, 10
+    COMBOBOX IDC_CMP_SRCA, 16, 46, 132, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Key column(s) - pick one or more:", -1, 16, 62, 138, 10
+    LISTBOX  IDC_CMP_KEYA, 16, 72, 132, 40,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    LTEXT    "Value column(s) - variance, same count:", -1, 16, 116, 138, 10
+    LISTBOX  IDC_CMP_VALA, 16, 126, 132, 42,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+
+    GROUPBOX "Dataset B", -1, 164, 22, 148, 150
+    LTEXT    "Source:", -1, 172, 36, 60, 10
+    COMBOBOX IDC_CMP_SRCB, 172, 46, 132, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Key column(s) - same count, in order:", -1, 172, 62, 138, 10
+    LISTBOX  IDC_CMP_KEYB, 172, 72, 132, 40,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    LTEXT    "Value column(s) - same count, in order:", -1, 172, 116, 138, 10
+    LISTBOX  IDC_CMP_VALB, 172, 126, 132, 42,
+             LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+
+    LTEXT    "Variance keys:", -1, 8, 180, 60, 10
+    COMBOBOX IDC_CMP_JOIN, 70, 178, 132, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX "Match keys ignoring case && spaces", IDC_CMP_NORM, 210, 180, 102, 10
+    LTEXT    "Same source on both sides is allowed. Result is kept as a 'Compare (temp)' sheet (rename to keep it).",
+             -1, 8, 196, 304, 18
+    DEFPUSHBUTTON "Run",    IDOK,     204, 220, 50, 16
+    PUSHBUTTON    "Cancel", IDCANCEL, 258, 220, 50, 16
+END
+
+IDD_REPLACE DIALOGEX 0, 0, 300, 92
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Find and Replace"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Find what:",    -1, 8, 11, 55, 10
+    EDITTEXT IDC_RPL_FIND,    66, 8, 226, 12, ES_AUTOHSCROLL
+    LTEXT    "Replace with:", -1, 8, 29, 55, 10
+    EDITTEXT IDC_RPL_REPL,    66, 26, 226, 12, ES_AUTOHSCROLL
+    AUTOCHECKBOX "Match &case", IDC_RPL_CASE, 66, 44, 100, 10
+    DEFPUSHBUTTON "Find &Next",   IDC_RPL_NEXT,    8, 64, 66, 18
+    PUSHBUTTON    "&Replace",     IDC_RPL_REPLACE, 80, 64, 66, 18
+    PUSHBUTTON    "Replace &All", IDC_RPL_ALL,    152, 64, 72, 18
+    PUSHBUTTON    "Close",        IDCANCEL,       236, 64, 56, 18
+END
+
+IDD_SCHEMACMP DIALOGEX 0, 0, 280, 120
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Schema Compare"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Compare two schemas reachable from this connection.", -1, 8, 6, 264, 10
+    LTEXT    "Schema A (owner):", -1, 8, 24, 70, 10
+    EDITTEXT IDC_SC_A,            82, 22, 100, 12, ES_AUTOHSCROLL | ES_UPPERCASE
+    LTEXT    "Schema B (owner):", -1, 8, 42, 70, 10
+    EDITTEXT IDC_SC_B,            82, 40, 100, 12, ES_AUTOHSCROLL | ES_UPPERCASE
+    AUTORADIOBUTTON "Object &inventory (tables, views, ...)", IDC_SC_OBJ, 8, 60, 180, 10, WS_GROUP
+    AUTORADIOBUTTON "Table &columns (type / length / nullable)", IDC_SC_COL, 8, 73, 190, 10
+    AUTOCHECKBOX    "Show &differences only", IDC_SC_DIFF, 8, 88, 150, 10
+    DEFPUSHBUTTON "Compare", IDOK,     160, 98, 56, 16
+    PUSHBUTTON    "Cancel",  IDCANCEL, 220, 98, 52, 16
+END
+
+IDD_TPLMAN DIALOGEX 0, 0, 300, 172
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Manage Templates"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Templates (built-in items can be edited and restored to original):",
+             -1, 10, 8, 284, 10
+    LISTBOX  IDC_TPLMAN_LIST, 10, 22, 188, 124,
+             LBS_NOTIFY | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Open in Editor",     IDC_TPLMAN_OPEN,    206, 22, 84, 16
+    PUSHBUTTON "Update from Editor",  IDC_TPLMAN_UPDATE,  206, 44, 84, 16
+    PUSHBUTTON "Restore Original",    IDC_TPLMAN_RESTORE, 206, 66, 84, 16
+    PUSHBUTTON "Delete",              IDC_TPLMAN_DELETE,  206, 88, 84, 16
+    DEFPUSHBUTTON "Close",            IDCANCEL,           206, 124, 84, 16
+    LTEXT    "Open one to load it into the editor, edit it, then Update from Editor to save.",
+             -1, 10, 150, 188, 18
+END
+
+IDD_TPLPICK DIALOGEX 0, 0, 240, 184
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "New from Saved Template"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Template:", -1, 10, 10, 60, 10
+    LISTBOX  IDC_TPLPICK_LIST, 10, 24, 220, 100,
+             LBS_NOTIFY | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Object name:", -1, 10, 134, 60, 10
+    EDITTEXT IDC_TPLPICK_NAME, 74, 132, 156, 12, ES_AUTOHSCROLL
+    DEFPUSHBUTTON "Create", IDOK,     126, 160, 50, 16
+    PUSHBUTTON    "Cancel", IDCANCEL, 180, 160, 50, 16
+END
+
+IDD_PREFS DIALOGEX 0, 0, 484, 336
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Preferences - DPSQLStudio"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT      "Workspace folder:", -1, 12, 12, 66, 10
+    EDITTEXT               IDC_WORKSPACE, 82, 10, 366, 12, ES_AUTOHSCROLL
+    PUSHBUTTON "...",      IDC_WSBROWSE,  452, 10, 20, 12
+    LTEXT      "Date format:", -1, 12, 36, 66, 10
+    COMBOBOX               IDC_DATEFMT, 82, 34, 200, 90,
+               CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT      "Theme:", -1, 12, 56, 66, 10
+    COMBOBOX               IDC_THEME, 82, 54, 200, 90,
+               CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT      "Decimal places:", -1, 12, 78, 66, 10
+    EDITTEXT               IDC_DECIMALS, 82, 76, 40, 12, ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT      "Rows (blank=all):", -1, 140, 78, 70, 10
+    EDITTEXT               IDC_MAXROWS, 212, 76, 40, 12, ES_AUTOHSCROLL | ES_NUMBER
+
+    AUTOCHECKBOX "Use thousands separator (1,234,567)",       IDC_THOUSANDS,  12, 100, 228, 10
+    AUTOCHECKBOX "Use ';' to separate statements",            IDC_SEMI,       12, 116, 228, 10
+    AUTOCHECKBOX "Highlight SQL keywords",                    IDC_HILITE,     12, 132, 228, 10
+    AUTOCHECKBOX "Auto-UPPERCASE keywords",                   IDC_UPPER,      12, 148, 228, 10
+    AUTOCHECKBOX "Allow editing cell values (double-click)",  IDC_CELLEDIT,   12, 164, 228, 10
+    AUTOCHECKBOX "On close: default to rollback (always asks)", IDC_ROLLCLOSE, 12, 180, 228, 10
+    AUTOCHECKBOX "Enable autocomplete (Ctrl+Space)",          IDC_AC_ENABLE,  12, 196, 228, 10
+    AUTOCHECKBOX "Accept autocomplete with Tab (else Enter)", IDC_AC_TAB,     12, 212, 228, 10
+
+    AUTOCHECKBOX "Expert mode: key/sequence-aware insert form", IDC_EXPERT,   248, 100, 224, 10
+    AUTOCHECKBOX "Show the Messages pane",                    IDC_SHOWMSG,    248, 116, 224, 10
+    AUTOCHECKBOX "Float the Messages pane (undocked)",        IDC_FLOATMSG,   248, 132, 224, 10
+    AUTOCHECKBOX "Show the line-number gutter beside the editor", IDC_GUTTER, 248, 148, 224, 10
+    AUTOCHECKBOX "Show whitespace (spaces/tabs)",             IDC_WHITESPACE, 248, 164, 224, 10
+    AUTOCHECKBOX "Show NULL as blank instead of (null)",      IDC_NULLBLANK,  248, 180, 224, 10
+    AUTOCHECKBOX "Dock the connections panel in the left pane", IDC_DOCKCONNS,248, 196, 224, 10
+    AUTOCHECKBOX "Show ID/code columns as plain numbers",     IDC_PLAINIDS,   248, 212, 224, 10
+
+    LTEXT      "Default import prefix:", -1, 12, 234, 76, 10
+    EDITTEXT               IDC_IMP_PREFIX, 92, 232, 140, 12, ES_AUTOHSCROLL
+    LTEXT      "Default import schema:", -1, 248, 234, 80, 10
+    EDITTEXT               IDC_IMP_SCHEMA, 330, 232, 140, 12, ES_AUTOHSCROLL
+    AUTOCHECKBOX "Enable background jobs (export now; import later, one at a time)",
+               IDC_BGIMPORT, 12, 252, 440, 10
+    LTEXT      "Oracle client folder:", -1, 12, 270, 78, 10
+    EDITTEXT               IDC_ORAPATH, 92, 268, 356, 12, ES_AUTOHSCROLL
+    PUSHBUTTON "...",      IDC_ORABROWSE, 452, 268, 20, 12
+    LTEXT      "Folder with oci.dll (Instant Client). Blank = search PATH. Config, .sql files, sheets and templates are kept under the workspace folder.",
+               -1, 12, 286, 460, 18
+    DEFPUSHBUTTON "OK",     IDOK,     360, 312, 50, 16
+    PUSHBUTTON    "Cancel", IDCANCEL, 418, 312, 50, 16
+END
+
+IDD_INSFORM DIALOGEX 0, 0, 380, 320
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Insert row (form)"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Edit values after '='.  Leave blank for NULL/default; type NULL for an explicit null. Identity (SEQ) columns are filled automatically and omitted.",
+          IDC_INSFORM_HINT, 8, 6, 364, 26
+    EDITTEXT IDC_INSFORM_EDIT, 8, 36, 364, 252,
+             ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL
+    DEFPUSHBUTTON "Insert", IDOK,     268, 296, 50, 16
+    PUSHBUTTON    "Cancel", IDCANCEL, 322, 296, 50, 16
+END
+
+IDD_VLOOKUP DIALOGEX 0, 0, 430, 278
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "VLOOKUP - match across datasets"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Base dataset:", IDC_VL_L_BASE, 10, 8, 200, 10
+    COMBOBOX IDC_VL_BASE, 10, 18, 200, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Lookup dataset:", IDC_VL_L_LOOKUP, 220, 8, 200, 10
+    COMBOBOX IDC_VL_LOOKUP, 220, 18, 200, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Base key(s) - pick one or more:", IDC_VL_L_BASEKEY, 10, 36, 200, 10
+    LISTBOX  IDC_VL_BASEKEY, 10, 46, 200, 52, LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP | WS_BORDER
+    LTEXT    "Lookup key(s) - same count, in order:", IDC_VL_L_LOOKKEY, 220, 36, 200, 10
+    LISTBOX  IDC_VL_LOOKKEY, 220, 46, 200, 52, LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP | WS_BORDER
+    LTEXT    "Base preview:", IDC_VL_L_PREVB, 10, 104, 200, 10
+    CONTROL  "", IDC_VL_PREVBASE, "SysListView32", LVS_REPORT | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP, 10, 114, 200, 110
+    LTEXT    "Lookup preview:", IDC_VL_L_PREVL, 220, 104, 200, 10
+    CONTROL  "", IDC_VL_PREVLOOK, "SysListView32", LVS_REPORT | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP, 220, 114, 200, 110
+    LTEXT    "Result:", IDC_VL_L_RESULT, 10, 232, 40, 10
+    COMBOBOX IDC_VL_MODE, 50, 230, 160, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "Run", IDOK, 308, 252, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 364, 252, 50, 16
+END
+
+IDD_PIVOT DIALOGEX 0, 0, 240, 160
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Pivot table"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Dataset:",     -1, 12, 14, 70, 10
+    COMBOBOX IDC_PV_DS,  86, 12, 140, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Row field:",   -1, 12, 34, 70, 10
+    COMBOBOX IDC_PV_ROW, 86, 32, 140, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Column field:", -1, 12, 54, 70, 10
+    COMBOBOX IDC_PV_COL, 86, 52, 140, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Value field:",  -1, 12, 74, 70, 10
+    COMBOBOX IDC_PV_VAL, 86, 72, 140, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Aggregate:",   -1, 12, 94, 70, 10
+    COMBOBOX IDC_PV_AGG, 86, 92, 140, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "Run", IDOK, 128, 134, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 182, 134, 50, 16
+END
+
+IDD_ABOUT DIALOGEX 0, 0, 250, 168
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About DPSQLStudio"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL  "", IDC_ABOUTICON, "Static", SS_ICON | WS_CHILD | WS_VISIBLE, 14, 14, 40, 40
+    LTEXT    "DPSQLStudio v0.1.0 (Beta)", -1, 64, 14, 170, 10
+    LTEXT    "A lightweight SQL client for Oracle Database.", -1, 64, 26, 178, 10
+    LTEXT    "Created by Dhiraj Kumar Pathak", -1, 64, 44, 178, 10
+    LTEXT    "Free software - technopkg.com", -1, 64, 56, 178, 10
+    LTEXT    "Built with the Win32 API (no GUI dependencies).", -1, 14, 74, 222, 10
+    LTEXT    "Provided ""as is"", without warranty of any kind. Use at your own risk. No support is provided. Always test on non-production data and keep backups.", -1, 14, 90, 222, 26
+    LTEXT    "Requires Oracle Instant Client (a separate free download from Oracle); it is not bundled. Oracle is a trademark of Oracle and/or its affiliates; this is an independent tool, not affiliated with Oracle.", -1, 14, 118, 222, 28
+    DEFPUSHBUTTON "OK", IDOK, 100, 148, 50, 16
+END
+
+IDD_INPUT DIALOGEX 0, 0, 220, 80
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "DPSQLStudio"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Enter a name:", IDC_INPUT_PROMPT, 12, 12, 196, 10
+    EDITTEXT IDC_INPUT_EDIT, 12, 26, 196, 14, ES_AUTOHSCROLL
+    DEFPUSHBUTTON "OK", IDOK, 100, 52, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 156, 52, 50, 16
+END
+
+IDD_IMPNAME DIALOGEX 0, 0, 240, 108
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Import - table name"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Schema (blank = your own schema):", -1, 12, 12, 216, 10
+    EDITTEXT IDC_IN_SCHEMA, 12, 26, 216, 14, ES_AUTOHSCROLL
+    LTEXT    "Table name / prefix (blank = sheet or file name):", -1, 12, 48, 216, 10
+    EDITTEXT IDC_IN_TABLE, 12, 62, 216, 14, ES_AUTOHSCROLL
+    DEFPUSHBUTTON "OK", IDOK, 120, 84, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 176, 84, 50, 16
+END
+
+IDD_DYNSQL DIALOGEX 0, 0, 252, 210
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dynamic SQL (EXECUTE IMMEDIATE)"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT      "Table:", -1, 12, 15, 28, 10
+    EDITTEXT   IDC_DYN_TABLE, 44, 12, 196, 13, ES_AUTOHSCROLL
+    GROUPBOX   "Statement", -1, 12, 32, 228, 60
+    AUTORADIOBUTTON "SELECT", IDC_DYN_SEL, 24, 46, 96, 10, WS_GROUP
+    AUTORADIOBUTTON "UPDATE", IDC_DYN_UPD, 130, 46, 96, 10
+    AUTORADIOBUTTON "INSERT", IDC_DYN_INS, 24, 62, 96, 10
+    AUTORADIOBUTTON "DELETE", IDC_DYN_DEL, 130, 62, 96, 10
+    AUTOCHECKBOX "Use bind variables (:1 + USING) for unspecified parts", IDC_DYN_BIND, 24, 78, 214, 10
+    LTEXT      "Values (optional, comma-separated - used for INSERT/UPDATE):", -1, 12, 98, 228, 10
+    EDITTEXT   IDC_DYN_VALUES, 12, 110, 228, 13, ES_AUTOHSCROLL
+    LTEXT      "WHERE (optional - used for UPDATE/DELETE/SELECT):", -1, 12, 128, 228, 10
+    EDITTEXT   IDC_DYN_WHERE, 12, 140, 228, 13, ES_AUTOHSCROLL
+    LTEXT      "Anything you type is escaped into the EXECUTE IMMEDIATE string (quotes doubled). Result opens in a new tab.", -1, 12, 160, 228, 20
+    DEFPUSHBUTTON "OK", IDOK, 130, 186, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 184, 186, 50, 16
+END
+
+IDD_SHEETS DIALOGEX 0, 0, 220, 180
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Manage Local Sheets"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Local sheets (max 25):", -1, 12, 10, 196, 10
+    LISTBOX  IDC_SHEETS_LIST, 12, 24, 196, 116, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP | WS_BORDER
+    DEFPUSHBUTTON "View",  IDC_SHEETS_VIEW,   12, 150, 40, 16
+    PUSHBUTTON "Rename",   IDC_SHEETS_RENAME, 56, 150, 50, 16
+    PUSHBUTTON "Delete",   IDC_SHEETS_DEL,    110, 150, 52, 16
+    PUSHBUTTON "Close",    IDOK,              166, 150, 42, 16
+END
+
+IDD_HISTORY DIALOGEX 0, 0, 320, 220
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "SQL History"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Double-click a statement to load it into the editor:", -1, 10, 8, 300, 10
+    LISTBOX  IDC_HIST_LIST, 10, 22, 300, 170, LBS_NOINTEGRALHEIGHT | LBS_NOTIFY | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | WS_BORDER
+    DEFPUSHBUTTON "Close", IDOK, 260, 198, 50, 16
+END
+
+IDD_CHART DIALOGEX 0, 0, 240, 132
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Create Chart"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Source:", -1, 12, 12, 70, 10
+    COMBOBOX IDC_CH_SRC, 90, 10, 138, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Chart type:", -1, 12, 34, 70, 10
+    COMBOBOX IDC_CH_TYPE, 90, 32, 138, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Category (X):", -1, 12, 56, 70, 10
+    COMBOBOX IDC_CH_CAT, 90, 54, 138, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Value (Y):", -1, 12, 78, 70, 10
+    COMBOBOX IDC_CH_VAL, 90, 76, 138, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "Create", IDOK, 128, 106, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 182, 106, 46, 16
+END
+
+IDD_BLOBINS DIALOGEX 0, 0, 260, 150
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Insert / Paste Image (BLOB)"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Table:", -1, 12, 12, 60, 10
+    EDITTEXT IDC_BI_TABLE, 78, 10, 170, 12, ES_AUTOHSCROLL
+    LTEXT    "BLOB column:", -1, 12, 30, 60, 10
+    EDITTEXT IDC_BI_COL, 78, 28, 170, 12, ES_AUTOHSCROLL
+    AUTOCHECKBOX "Update existing rows WHERE:", IDC_BI_UPD, 12, 48, 160, 10
+    EDITTEXT IDC_BI_WHERE, 78, 62, 170, 12, ES_AUTOHSCROLL
+    PUSHBUTTON "Load File...", IDC_BI_LOAD, 12, 82, 70, 16
+    PUSHBUTTON "Paste Clipboard", IDC_BI_PASTE, 88, 82, 80, 16
+    LTEXT    "No image loaded.", IDC_BI_STATUS, 12, 104, 236, 10
+    LTEXT    "Tip: unchecked = INSERT a new row with only the image.", -1, 12, 116, 240, 10
+    DEFPUSHBUTTON "Save", IDOK, 150, 130, 50, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 204, 130, 46, 16
+END
+
+IDD_IMGVIEW DIALOGEX 0, 0, 320, 260
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Image Viewer"
+FONT 9, "Segoe UI"
+BEGIN
+    PUSHBUTTON    "Replace...", IDC_IV_UPDATE, 152, 242, 54, 14
+    PUSHBUTTON    "Save...",  IDC_IV_SAVE,  206, 242, 50, 14
+    DEFPUSHBUTTON "Close",    IDCANCEL,     260, 242, 50, 14
+END
+
+IDD_CLOBEDIT DIALOGEX 0, 0, 360, 240
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Edit text (CLOB)"
+FONT 9, "Segoe UI"
+BEGIN
+    EDITTEXT IDC_CE_EDIT, 8, 8, 344, 204,
+             ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL
+    DEFPUSHBUTTON "Save", IDOK, 248, 218, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 302, 218, 50, 14
+END
+
+IDD_DATATOOLS DIALOGEX 0, 0, 256, 232
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Data Tools"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Source:",     -1,           10, 12, 60, 10
+    COMBOBOX IDC_DT_SRC,                   80, 10, 166, 200, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+    LTEXT    "Operation:",  -1,           10, 32, 60, 10
+    COMBOBOX IDC_DT_OP,                    80, 30, 166, 120, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+    LTEXT    "Column(s):",  -1,           10, 52, 60, 10
+    CONTROL  "", IDC_DT_COLS, "SysListView32",
+             LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | LVS_SINGLESEL |
+             WS_BORDER | WS_TABSTOP | WS_VSCROLL, 80, 50, 166, 66
+    LTEXT    "Option:",     -1,           10, 122, 60, 10
+    COMBOBOX IDC_DT_OPT,                   80, 120, 166, 160, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+    LTEXT    "Value:",      -1,           10, 142, 60, 10
+    EDITTEXT IDC_DT_VAL,                   80, 140, 166, 12, ES_AUTOHSCROLL
+    LTEXT    "Agg column:", -1,           10, 162, 60, 10
+    COMBOBOX IDC_DT_COL2,                  80, 160, 166, 200, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+    LTEXT    "Source is the current grid or a saved Sheet. Check column(s). Sort/Filter/Group use the first checked column; Remove duplicates uses all checked (none = every column). Result opens in a new tab.",
+             -1, 10, 182, 236, 24
+    DEFPUSHBUTTON "OK",     IDOK,         146, 210, 48, 14
+    PUSHBUTTON    "Cancel", IDCANCEL,     200, 210, 48, 14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Version information (shows in the .exe file properties)
+1 VERSIONINFO
+ FILEVERSION 0,0,0,1
+ PRODUCTVERSION 0,0,0,1
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "Dhiraj Kumar Pathak"
+            VALUE "FileDescription",  "DPSQLStudio - lightweight Oracle SQL client"
+            VALUE "FileVersion",      "0.0 (Beta)"
+            VALUE "InternalName",     "DPSQLStudio"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Dhiraj Kumar Pathak"
+            VALUE "OriginalFilename", "DPSQLStudio.exe"
+            VALUE "ProductName",      "DPSQLStudio (DPTools)"
+            VALUE "ProductVersion",   "0.0 (Beta)"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+
+IDD_SORTN DIALOGEX 0, 0, 250, 182
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Sort by multiple columns"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Column:", -1, 10, 11, 36, 10
+    COMBOBOX IDC_SORT_COL, 48, 8, 120, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Add", IDC_SORT_ADD, 178, 8, 62, 14
+    LTEXT    "Sort order (top sorts first):", -1, 10, 30, 160, 10
+    LISTBOX  IDC_SORT_LIST, 10, 42, 160, 120, LBS_NOTIFY | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Asc / Desc", IDC_SORT_DIR, 178, 42, 62, 14
+    PUSHBUTTON "Move Up", IDC_SORT_UP, 178, 60, 62, 14
+    PUSHBUTTON "Move Down", IDC_SORT_DOWN, 178, 78, 62, 14
+    PUSHBUTTON "Remove", IDC_SORT_REMOVE, 178, 96, 62, 14
+    DEFPUSHBUTTON "Sort", IDOK, 130, 164, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 186, 164, 54, 14
+END
+
+IDD_GOAL DIALOGEX 0, 0, 220, 96
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Goal vs column"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT    "Column:", -1, 10, 12, 40, 10
+    COMBOBOX IDC_GOAL_COL, 54, 10, 156, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Target value:", -1, 10, 34, 50, 10
+    EDITTEXT IDC_GOAL_VAL, 64, 32, 146, 14, ES_AUTOHSCROLL
+    LTEXT    "Adds Goal / Status (Above / Equal / Below) / Diff columns to the result.",
+             -1, 10, 52, 200, 18
+    DEFPUSHBUTTON "Apply", IDOK, 100, 74, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 156, 74, 54, 14
+END
+
+
+IDD_QBUILD DIALOGEX 0, 0, 360, 248
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Visual Query Builder"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT      "Table:", -1, 10, 12, 30, 10
+    COMBOBOX   IDC_QB_TABLE, 42, 10, 170, 200, CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX "DISTINCT", IDC_QB_DISTINCT, 224, 12, 60, 10
+    LTEXT      "Columns (check to include):", -1, 10, 30, 150, 10
+    CONTROL    "", IDC_QB_COLS, "SysListView32", LVS_REPORT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP, 10, 42, 240, 120
+    PUSHBUTTON "All",  IDC_QB_ALL,  258, 42, 40, 14
+    PUSHBUTTON "None", IDC_QB_NONE, 258, 60, 40, 14
+    LTEXT      "WHERE (optional):", -1, 10, 168, 90, 10
+    EDITTEXT   IDC_QB_WHERE, 100, 166, 198, 14, ES_AUTOHSCROLL
+    PUSHBUTTON "Build...", IDC_QB_ADDCOND, 302, 166, 48, 14
+    LTEXT      "SQL:", -1, 10, 186, 30, 10
+    EDITTEXT   IDC_QB_SQL, 10, 198, 340, 28, ES_MULTILINE | ES_READONLY | WS_VSCROLL
+    DEFPUSHBUTTON "Insert into Editor", IDOK, 196, 230, 90, 14
+    PUSHBUTTON "Close", IDCANCEL, 300, 230, 50, 14
+END
+
+IDD_QBCOND DIALOGEX 0, 0, 230, 150
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Add WHERE condition"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT      "Connector:", -1, 10, 12, 50, 10
+    COMBOBOX   IDC_QC_CONN, 64, 10, 60, 80, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT      "Column:", -1, 10, 32, 50, 10
+    COMBOBOX   IDC_QC_COL, 64, 30, 156, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT      "Operator:", -1, 10, 52, 50, 10
+    COMBOBOX   IDC_QC_OP, 64, 50, 156, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT      "Value:", -1, 10, 72, 50, 10
+    EDITTEXT   IDC_QC_VAL, 64, 70, 156, 14, ES_AUTOHSCROLL
+    LTEXT      "and:", -1, 10, 92, 50, 10
+    EDITTEXT   IDC_QC_VAL2, 64, 90, 156, 14, ES_AUTOHSCROLL
+    LTEXT      "Text values are auto-quoted; numbers are left as-is. IN expects (a, b, ...).",
+               -1, 10, 110, 210, 18
+    DEFPUSHBUTTON "Add", IDOK, 116, 130, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 170, 130, 50, 14
+END
+
+
+IDD_COLEDIT DIALOGEX 0, 0, 252, 190
+STYLE DS_MODALFRAME | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Insert / Delete in Column (multiple lines)"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT      "From line:", -1, 10, 13, 42, 10
+    EDITTEXT   IDC_CE_FROMLINE, 56, 11, 38, 13, ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT      "To line:", -1, 116, 13, 38, 10
+    EDITTEXT   IDC_CE_TOLINE, 158, 11, 38, 13, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT      "From column:", -1, 10, 33, 46, 10
+    EDITTEXT   IDC_CE_FROMCOL, 56, 31, 38, 13, ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT      "To column:", -1, 116, 33, 40, 10
+    EDITTEXT   IDC_CE_TOCOL, 158, 31, 38, 13, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT      "Tab width (spaces):", -1, 10, 53, 70, 10
+    EDITTEXT   IDC_CE_TABW, 82, 51, 30, 13, ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT      "(match your editor's tab width)", -1, 120, 53, 122, 10
+
+    AUTORADIOBUTTON "&Insert the text below at 'From column'", IDC_CE_RB_INS, 10, 72, 200, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "&Delete columns 'From column' .. 'To column'", IDC_CE_RB_DEL, 10, 84, 200, 10
+
+    LTEXT      "Text:", -1, 10, 103, 24, 10
+    EDITTEXT   IDC_CE_TEXT, 36, 101, 204, 13, ES_AUTOHSCROLL
+
+    LTEXT      "Lines/columns are 1-based. Tabs are expanded to spaces at the width above so the text aligns at the exact on-screen column; original leading tabs are kept. Insert puts Text at 'From column' (short lines padded). Delete with empty Text removes columns 'From'..'To'; with Text it removes that text on each line. Use \\t for a tab. Apply keeps this dialog open.",
+               -1, 10, 121, 232, 46
+
+    DEFPUSHBUTTON "&Apply", IDC_CE_APPLY, 122, 170, 56, 16
+    PUSHBUTTON    "Close", IDCANCEL, 184, 170, 56, 16
+END
